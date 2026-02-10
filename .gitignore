@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+cryptx.db
+*.log
+benchmark_results.txt
+test_output.txt
+verify_result.txt
+verify_result_clean.txt

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptX | Intelligent Security Analysis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Dynamic Background Elements -->
+    <div class="cinematic-bg">
+        <div class="grid-overlay"></div>
+        <div class="floating-data" id="floating-data"></div>
+        <div class="glow-blue"></div>
+        <div class="glow-orange"></div>
+    </div>
+
+    <nav class="navbar">
+        <div class="nav-logo" onclick="showTab('home')">CRYPTX</div>
+        <div class="nav-links">
+            <a href="#" class="nav-link active" data-tab="home" onclick="showTab('home')">HOME</a>
+            <a href="#" class="nav-link" data-tab="paste" onclick="showTab('paste')">CODE ANALYSIS</a>
+            <a href="#" class="nav-link" data-tab="cipher" onclick="showTab('cipher')">CIPHER ID</a>
+            <a href="#" class="nav-link" data-tab="demo" onclick="showTab('demo')">LIVE DEMOS</a>
+            <a href="#" class="nav-link" data-tab="history" onclick="showTab('history')">HISTORY</a>
+            <a href="#" class="nav-link" onclick="showTab('home')" style="color: #ef4444;">EXIT ➔</a>
+        </div>
+    </nav>
+
+    <!-- Home Tab (Landing Page) -->
+    <div id="home-tab" class="tab-content active">
+        <div class="hero-section">
+            <h1 class="main-title">CRYPTX</h1>
+            <h2 class="sub-title-reveal">SECURE</h2>
+            <button class="cta-button" onclick="showTab('paste')">START ANALYSIS</button>
+            <div class="hero-footer">
+                <div class="footer-left">FOR DEVELOPERS</div>
+                <div class="footer-right">FOR EVERYONE</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Code Analysis Tab -->
+    <div id="paste-tab" class="tab-content">
+        <div class="container content-wrapper">
+            <div class="glass-panel">
+                <h3>Enter your cryptographic code (Python, Java, Dart, etc.):</h3>
+
+                <!-- File Upload Section -->
+                <div class="file-upload-zone" id="fileUploadZone" style="margin-bottom: 20px;">
+                    <div class="upload-icon">📁</div>
+                    <p style="margin: 10px 0; font-weight: 600;">Drag & Drop your file here</p>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 10px;">or</p>
+                    <label for="fileInputMain" class="file-upload-btn">
+                        <input type="file" id="fileInputMain" accept=".py,.txt,.java,.js,.dart,.cpp,.c,.go"
+                            style="display: none;" onchange="handleMainFileUpload()">
+                        Browse Files
+                    </label>
+                    <p style="font-size: 0.7rem; color: var(--text-muted); margin-top: 10px;">Supported: .py, .txt,
+                        .java, .js, .dart, .cpp, .c, .go</p>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">🚀 Quick Start: Try a
+                        secure template</p>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="secondary"
+                            onclick='loadToAnalyzer(`from cryptography.fernet import Fernet\nkey = Fernet.generate_key()\nf = Fernet(key)\n# Encrypt something securely\nct = f.encrypt(b"Secure message")`)'>🔒
+                            Symmetric AES</button>
+                        <button class="secondary"
+                            onclick='loadToAnalyzer(`from cryptography.hazmat.primitives.asymmetric import rsa, padding\nfrom cryptography.hazmat.primitives import hashes\n# Secure RSA encryption\nprivate_key = rsa.generate_private_key(65537, 2048)\npublic_key = private_key.public_key()\nct = public_key.encrypt(b"Secret", padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))`)'>🔑
+                            Asymmetric RSA</button>
+                        <button class="secondary"
+                            onclick='loadToAnalyzer(`import hashlib, os\n# Secure password hashing (PBKDF2)\nsalt = os.urandom(16)\npwd = "my_secure_password"\nhsh = hashlib.pbkdf2_hmac("sha256", pwd.encode(), salt, 100000)`)'>🛡️
+                            Password Hashing</button>
+                    </div>
+                </div>
+
+                <textarea id="codeInput" placeholder="Paste your code here...">from cryptography.fernet import Fernet
+key = Fernet.generate_key()
+cipher = Fernet(key)</textarea>
+                <div class="actions">
+                    <button onclick="analyzeCode()">🔍 Analyze Code</button>
+                    <button class="secondary" onclick="clearCode()">🗑️ Clear</button>
+                </div>
+            </div>
+            <div id="result" class="result" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Upload Tab -->
+    <div id="upload-tab" class="tab-content">
+        <div class="container content-wrapper">
+            <div class="glass-panel">
+                <h3>Upload a Python file:</h3>
+                <div class="file-upload">
+                    <input type="file" id="fileInput" accept=".py,.txt" onchange="handleFileUpload()">
+                    <p><small>Supported formats: .py, .txt files</small></p>
+                </div>
+                <div id="filePreview" style="display: none;">
+                    <h4>File Preview:</h4>
+                    <textarea id="fileContent" readonly style="height: 150px;"></textarea>
+                    <div class="actions">
+                        <button onclick="analyzeFile()">🔍 Analyze File</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cipher ID Tab -->
+    <div id="cipher-tab" class="tab-content">
+        <div class="container content-wrapper">
+            <div class="glass-panel">
+                <h3>🔍 Cipher Algorithm Identifier</h3>
+
+                <!-- File Upload Section for Hex Files -->
+                <div class="file-upload-zone" id="hexFileUploadZone" style="margin-bottom: 20px;">
+                    <div class="upload-icon">📄</div>
+                    <p style="margin: 10px 0; font-weight: 600;">Drag & Drop hex/binary file here</p>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 10px;">or</p>
+                    <label for="hexFileInput" class="file-upload-btn">
+                        <input type="file" id="hexFileInput" accept=".hex,.bin,.txt,.dat" style="display: none;"
+                            onchange="handleHexFileUpload()">
+                        Browse Files
+                    </label>
+                    <p style="font-size: 0.7rem; color: var(--text-muted); margin-top: 10px;">Supported: .hex, .bin,
+                        .txt, .dat</p>
+                </div>
+
+                <div style="margin-bottom: 15px;">
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">🧪 Try an AI Suggested
+                        Ciphertext (Hex):</p>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="secondary" onclick="loadHexExample('aes_ecb')">🔹 AES-ECB Pattern</button>
+                        <button class="secondary" onclick="loadHexExample('aes_cbc')">🔹 AES-CBC Secure</button>
+                        <button class="secondary" onclick="loadHexExample('rsa_2048')">🔹 RSA-2048 Public Key</button>
+                        <button class="secondary" onclick="loadHexExample('des_legacy')">🔹 DES (Legacy)</button>
+                        <button class="ai-btn" onclick="loadHexExample('ai_random')">✨ Magic AI Generate</button>
+                    </div>
+                </div>
+                <textarea id="hexInput" placeholder="Paste hexadecimal ciphertext here..."></textarea>
+                <div class="actions">
+                    <button onclick="identifyCipher()">🔍 Identify Algorithm</button>
+                    <button class="secondary" onclick="clearHex()">🗑️ Clear</button>
+                </div>
+                <div id="cipherResult" style="display: none; margin-top: 20px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Demos Tab -->
+    <div id="demo-tab" class="tab-content">
+        <div class="container content-wrapper">
+            <div class="glass-panel">
+                <h3>🎯 Security Vulnerability Demonstrations</h3>
+                <div class="explainability-demo">
+                    <h4>🔓 ECB Mode Pattern Leakage Demo</h4>
+                    <div class="demo-editor-wrap">
+                        <textarea id="demoCodeInput">from Crypto.Cipher import AES
+key = b'Sixteen byte key'
+cipher = AES.new(key, AES.MODE_ECB)
+msg = b'A' * 16 + b'A' * 16 
+ciphertext = cipher.encrypt(msg)</textarea>
+                    </div>
+                    <div class="actions" style="margin-top: 15px;">
+                        <button onclick="analyzeDemoCode()">🔍 Analyze My Code</button>
+                        <button class="secondary" onclick="runEcbDemo()">🖼️ See Visual Pattern</button>
+                    </div>
+                    <div id="demo-analysis-result" style="display: none; margin-top: 20px;"></div>
+                    <div id="ecb-demo-result" style="display: none; margin-top: 20px;">
+                        <img id="ecb-image" src="" class="demo-img">
+                        <p id="ecb-explanation"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Tab -->
+    <div id="history-tab" class="tab-content">
+        <div class="container content-wrapper">
+            <div class="glass-panel">
+                <h3>📜 Analysis History</h3>
+                <div id="history-list">
+                    <p>Loading history...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <div class="status-dot"></div>
+        <span class="status-text">Compiling...</span>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>
